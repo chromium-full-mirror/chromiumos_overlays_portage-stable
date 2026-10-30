@@ -1,0 +1,15 @@
+# Copyright 2026 The ChromiumOS Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Fix cmake includedir lookup paths when cross-compiling.
+cros_pre_src_prepare_patches() {
+	eapply "${CROS_FILES_DIR}/libxml2-2.15.4-cmake-sysroot.patch"
+}
+
+# libxml2-2.15.4 meson.build looks up libhistory via pkg-config
+# (`dependency('history')`), whereas sys-libs/readline-8.1 in ChromeOS predates
+# upstream readline-8.2's history.pc.
+cros_pre_src_configure_history() {
+	export MYMESONARGS+=" -Dhistory=disabled"
+}
