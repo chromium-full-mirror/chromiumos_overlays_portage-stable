@@ -1,1 +1,0 @@
-gdk-pixbuf-2.42.12.ebuild

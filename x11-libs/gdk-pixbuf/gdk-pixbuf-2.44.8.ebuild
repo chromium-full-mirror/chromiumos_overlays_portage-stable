@@ -1,4 +1,4 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
@@ -11,7 +11,10 @@ HOMEPAGE="https://gitlab.gnome.org/GNOME/gdk-pixbuf"
 LICENSE="LGPL-2.1+"
 SLOT="2"
 KEYWORDS="*"
+
 IUSE="gtk-doc +introspection gif jpeg test tiff"
+REQUIRED_USE="gtk-doc? ( introspection )"
+
 RESTRICT="!test? ( test )"
 
 # TODO: For windows/darwin support: shared-mime-info conditional, native_windows_loaders option review
@@ -21,10 +24,11 @@ DEPEND="
 	>=media-libs/libpng-1.4:0=[${MULTILIB_USEDEP}]
 	jpeg? ( media-libs/libjpeg-turbo:=[${MULTILIB_USEDEP}] )
 	tiff? ( >=media-libs/tiff-3.9.2:=[${MULTILIB_USEDEP}] )
-	introspection? ( >=dev-libs/gobject-introspection-1.54:= )
+	introspection? ( >=dev-libs/gobject-introspection-1.82.0-r2:= )
 "
 RDEPEND="${DEPEND}"
 BDEPEND="
+	>=dev-build/meson-1.5
 	gtk-doc? ( >=dev-util/gi-docgen-2021.1 )
 	app-text/docbook-xsl-stylesheets
 	app-text/docbook-xml-dtd:4.3
@@ -49,6 +53,7 @@ multilib_src_configure() {
 	local emesonargs=(
 		-Dpng=enabled
 		$(meson_feature gif)
+		-Dglycin=disabled
 		-Dothers=enabled
 		$(meson_feature tiff)
 		$(meson_feature jpeg)
@@ -58,9 +63,10 @@ multilib_src_configure() {
 		$(meson_use test tests)
 		-Dinstalled_tests=false
 		-Dgio_sniffing=true
-		$(meson_native_use_bool gtk-doc gtk_doc)
+		$(meson_native_use_bool gtk-doc documentation)
 		$(meson_native_use_feature introspection)
 		$(meson_native_true man)
+		-Dthumbnailer=enabled
 	)
 
 	meson_src_configure

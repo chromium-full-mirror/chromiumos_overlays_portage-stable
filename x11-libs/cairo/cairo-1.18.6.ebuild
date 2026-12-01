@@ -1,10 +1,10 @@
-# Copyright 1999-2025 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
 
 PYTHON_COMPAT=( python3_{11..14} )
-inherit meson-multilib python-any-r1
+inherit flag-o-matic meson-multilib python-any-r1
 
 if [[ ${PV} == *9999* ]]; then
 	inherit git-r3
@@ -19,6 +19,8 @@ HOMEPAGE="https://www.cairographics.org/ https://gitlab.freedesktop.org/cairo/ca
 LICENSE="|| ( LGPL-2.1 MPL-1.1 )"
 SLOT="0"
 IUSE="X aqua debug +glib gtk-doc lzo test"
+# Tests need more wiring up like e.g. https://gitlab.freedesktop.org/cairo/cairo/-/blob/HEAD/.gitlab-ci.yml
+# any2ppm tests seem to hang for now.
 RESTRICT="test !test? ( test )"
 
 RDEPEND="
@@ -51,6 +53,14 @@ BDEPEND="
 PATCHES=(
 	"${FILESDIR}"/${PN}-respect-fontconfig.patch
 )
+
+src_configure() {
+	# Upstream build w/ -fno-strict-aliasing but >= GCC 17 makes
+	# -Werror=strict-aliasing (set by the user here) effective even with
+	# that, so disable both rather than just the error to be safe.
+	append-flags $(test-flags-CC -fno-strict-aliasing -Wno-error=strict-aliasing)
+	multilib-minimal_src_configure
+}
 
 multilib_src_configure() {
 	local emesonargs=(
