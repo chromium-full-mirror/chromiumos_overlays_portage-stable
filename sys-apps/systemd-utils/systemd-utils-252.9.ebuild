@@ -1,12 +1,13 @@
-# Copyright 2022 Gentoo Authors
+# Copyright 2022-2023 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=7
-PYTHON_COMPAT=( python3_11 )
+PYTHON_COMPAT=( python3_{11..14} )
 
 QA_PKGCONFIG_VERSION=$(ver_cut 1)
 
-inherit bash-completion-r1 flag-o-matic meson-multilib python-any-r1 toolchain-funcs udev usr-ldscript
+inherit bash-completion-r1 flag-o-matic linux-info meson-multilib python-any-r1
+inherit toolchain-funcs udev usr-ldscript
 
 DESCRIPTION="Utilities split out from systemd for OpenRC users"
 HOMEPAGE="https://systemd.io/"
@@ -21,7 +22,7 @@ else
 	SRC_URI="https://github.com/systemd/systemd/archive/refs/tags/v${PV}.tar.gz -> ${MY_P}.tar.gz"
 fi
 
-MUSL_PATCHSET="systemd-musl-patches-251.2"
+MUSL_PATCHSET="systemd-musl-patches-252.4"
 SRC_URI+=" elibc_musl? ( https://dev.gentoo.org/~floppym/dist/${MUSL_PATCHSET}.tar.gz )"
 
 LICENSE="GPL-2 LGPL-2.1 MIT public-domain"
@@ -62,6 +63,7 @@ RDEPEND="${COMMON_DEPEND}
 		acct-group/cdrom
 		acct-group/dialout
 		acct-group/disk
+		acct-group/floppy
 		acct-group/input
 		acct-group/kmem
 		acct-group/kvm
@@ -70,6 +72,7 @@ RDEPEND="${COMMON_DEPEND}
 		acct-group/sgx
 		acct-group/tape
 		acct-group/tty
+		acct-group/usb
 		acct-group/video
 		!sys-apps/gentoo-systemd-integration
 		!sys-apps/hwids[udev]
@@ -99,43 +102,33 @@ UDEV_OPTIONAL=1
 QA_EXECSTACK="usr/lib/systemd/boot/efi/*"
 QA_FLAGS_IGNORED="usr/lib/systemd/boot/efi/.*"
 
+CONFIG_CHECK="~BLK_DEV_BSG ~DEVTMPFS ~!IDE ~INOTIFY_USER ~!SYSFS_DEPRECATED
+	~!SYSFS_DEPRECATED_V2 ~SIGNALFD ~EPOLL ~FHANDLE ~NET ~UNIX"
+
+pkg_setup() {
+	if [[ ${MERGE_TYPE} != buildonly ]] && use udev; then
+		linux-info_pkg_setup
+	fi
+}
+
 src_prepare() {
 	local PATCHES=(
-		"${FILESDIR}/251-gpt-auto-no-cryptsetup.patch"
-		# Backport of systemd commit 0bac1ed242 to fix the build
-		# against glibc 2.43. Drop on the next uprev.
-		"${FILESDIR}/251-glibc-2.43-constness.patch"
 	)
 
 	if use elibc_musl; then
 		PATCHES+=( "${WORKDIR}/${MUSL_PATCHSET}" )
-		# Applied upstream in 251.3
-		rm "${WORKDIR}/${MUSL_PATCHSET}/0001-Add-sys-file.h-for-LOCK_.patch" || die
 	fi
 	default
 
 	# Remove install_rpath; we link statically
-	local rpath_pattern="install_rpath : rootlibexecdir,"
+	local rpath_pattern="install_rpath : rootpkglibdir,"
 	grep -q -e "${rpath_pattern}" meson.build || die
 	sed -i -e "/${rpath_pattern}/d" meson.build || die
 }
 
 src_configure() {
-	# Broken with FORTIFY_SOURCE=3: bug #841770.
-	#
-	# Our toolchain sets F_S=2 by default w/ >= -O2, so we need
-	# to unset F_S first, then explicitly set 2, to negate any default
-	# and anything set by the user if they're choosing 3 (or if they've
-	# modified GCC to set 3).
-	#
-	if is-flagq '-O[23]' || is-flagq '-Ofast' ; then
-		# We can't unconditionally do this b/c we fortify needs
-		# some level of optimisation.
-		filter-flags -D_FORTIFY_SOURCE=3
-		append-cppflags -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2
-	fi
-
-	multilib-minimal_src_configure
+	python_setup
+	meson-multilib_src_configure
 }
 
 multilib_src_configure() {
@@ -296,6 +289,7 @@ multilib_src_compile() {
 				systemd-tmpfiles.standalone
 				man/tmpfiles.d.5
 				man/systemd-tmpfiles.8
+				tmpfiles.d/{etc,static-nodes-permissions,var}.conf
 			)
 			if use test; then
 				targets+=( test-tmpfiles )
@@ -333,7 +327,6 @@ multilib_src_compile() {
 					test-fido-id-desc
 					test-udev-builtin
 					test-udev-event
-					test-udev-netlink
 					test-udev-node
 					test-udev-util
 				)
@@ -424,6 +417,8 @@ multilib_src_install() {
 			into "${rootprefix:-/}"
 			newbin systemd-tmpfiles{.standalone,}
 			doman man/{systemd-tmpfiles.8,tmpfiles.d.5}
+			insinto /usr/lib/tmpfiles.d
+			doins tmpfiles.d/{etc,static-nodes-permissions,var}.conf
 		fi
 		if use udev; then
 			into "${rootprefix:-/}"
@@ -471,6 +466,9 @@ multilib_src_install_all() {
 		doexe "${FILESDIR}"/systemd-tmpfiles-clean
 		insinto /usr/share/zsh/site-functions
 		doins shell-completion/zsh/_systemd-tmpfiles
+		insinto /usr/lib/tmpfiles.d
+		doins tmpfiles.d/{tmp,x11}.conf
+		doins "${FILESDIR}"/legacy.conf
 	fi
 	if use udev; then
 		doheader src/libudev/libudev.h

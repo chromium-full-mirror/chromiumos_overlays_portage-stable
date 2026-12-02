@@ -11,7 +11,7 @@ Let's fix the compilation failures and add our own macros similar to glibc's
 to have string functions that return a mutable or const pointer depending on
 the input.
 
-[ Adrian: backported to systemd-utils v251.8. The upstream commit adds a
+[ Adrian: backported to systemd-utils v252.9. The upstream commit adds a
   const_generic() macro and touches 26 files across the whole tree.
   systemd-utils only builds a subset (basic, libsystemd-shared, udev,
   tmpfiles, sysusers, boot), so only the affected spots compiled here are
@@ -34,10 +34,10 @@ Signed-off-by: Adrian Ratiu <adrian.ratiu@collabora.com>
  11 files changed, 20 insertions(+), 17 deletions(-)
 
 diff --git a/src/basic/path-util.c b/src/basic/path-util.c
-index a3346c9..f4e9da2 100644
+index bf93990..bd4ab0a 100644
 --- a/src/basic/path-util.c
 +++ b/src/basic/path-util.c
-@@ -1164,7 +1164,8 @@ bool path_is_normalized(const char *p) {
+@@ -1165,7 +1165,8 @@ bool path_is_normalized(const char *p) {
  }
  
  char *file_in_same_dir(const char *path, const char *filename) {
@@ -61,10 +61,10 @@ index f0bf246..674369d 100644
  
  #define typesafe_bsearch(k, b, n, func)                                 \
 diff --git a/src/basic/string-util.c b/src/basic/string-util.c
-index 128aea9..9158b6d 100644
+index 17d35fe..f2a363d 100644
 --- a/src/basic/string-util.c
 +++ b/src/basic/string-util.c
-@@ -895,7 +895,8 @@ char *strrep(const char *s, unsigned n) {
+@@ -908,7 +908,8 @@ char *strrep(const char *s, unsigned n) {
  }
  
  int split_pair(const char *s, const char *sep, char **l, char **r) {
@@ -75,7 +75,7 @@ index 128aea9..9158b6d 100644
          assert(s);
          assert(sep);
 diff --git a/src/basic/string-util.h b/src/basic/string-util.h
-index 60e8048..f3e58ef 100644
+index 46681ce..82ace7d 100644
 --- a/src/basic/string-util.h
 +++ b/src/basic/string-util.h
 @@ -26,7 +26,7 @@
@@ -86,9 +86,9 @@ index 60e8048..f3e58ef 100644
 +        return (char*) strstr(haystack, needle);
  }
  
- static inline const char* strempty(const char *s) {
+ static inline const char* strnull(const char *s) {
 diff --git a/src/basic/time-util.c b/src/basic/time-util.c
-index 0ad8de4..4e5c743 100644
+index f5e10bb..404f3be 100644
 --- a/src/basic/time-util.c
 +++ b/src/basic/time-util.c
 @@ -898,7 +898,7 @@ typedef struct ParseTimestampResult {
@@ -132,10 +132,10 @@ index 3b739c7..551c93a 100644
          size_t len;
  
 diff --git a/src/libsystemd/sd-bus/sd-bus.c b/src/libsystemd/sd-bus/sd-bus.c
-index a918936..8d15219 100644
+index a374c35..2136e8f 100644
 --- a/src/libsystemd/sd-bus/sd-bus.c
 +++ b/src/libsystemd/sd-bus/sd-bus.c
-@@ -1394,7 +1394,7 @@ _public_ int sd_bus_open_user(sd_bus **ret) {
+@@ -1397,7 +1397,7 @@ _public_ int sd_bus_open_user(sd_bus **ret) {
  
  int bus_set_address_system_remote(sd_bus *b, const char *host) {
          _cleanup_free_ char *e = NULL;
@@ -144,7 +144,7 @@ index a918936..8d15219 100644
  
          assert(b);
          assert(host);
-@@ -1432,7 +1432,7 @@ int bus_set_address_system_remote(sd_bus *b, const char *host) {
+@@ -1435,7 +1435,7 @@ int bus_set_address_system_remote(sd_bus *b, const char *host) {
          /* Let's see if a port was given */
          m = strchr(rbracket ? rbracket + 1 : host, ':');
          if (m) {
@@ -153,7 +153,7 @@ index a918936..8d15219 100644
                  bool got_forward_slash = false;
  
                  p = m + 1;
-@@ -1473,13 +1473,13 @@ interpret_port_as_machine_old_syntax:
+@@ -1476,13 +1476,13 @@ interpret_port_as_machine_old_syntax:
                          return -ENOMEM;
          }
  
@@ -171,7 +171,7 @@ index a918936..8d15219 100644
  
  _public_ int sd_bus_open_system_remote(sd_bus **ret, const char *host) {
 diff --git a/src/libsystemd/sd-hwdb/sd-hwdb.c b/src/libsystemd/sd-hwdb/sd-hwdb.c
-index 748cf26..a28c147 100644
+index 51be54b..9ed6340 100644
 --- a/src/libsystemd/sd-hwdb/sd-hwdb.c
 +++ b/src/libsystemd/sd-hwdb/sd-hwdb.c
 @@ -97,7 +97,7 @@ static int trie_children_cmp_f(const void *v1, const void *v2) {
@@ -198,10 +198,10 @@ index b988ee3..eae56c1 100644
          const char *loc;
  
 diff --git a/src/shared/pager.c b/src/shared/pager.c
-index 1a93deb..53ed318 100644
+index dc717cd..06c4562 100644
 --- a/src/shared/pager.c
 +++ b/src/shared/pager.c
-@@ -297,7 +297,7 @@ bool pager_have(void) {
+@@ -296,7 +296,7 @@ bool pager_have(void) {
  
  int show_man_page(const char *desc, bool null_stdio) {
          const char *args[4] = { "man", NULL, NULL, NULL };
@@ -223,5 +223,3 @@ index 494047a..975ae34 100644
          int r;
  
          assert(a);
--- 
-2.51.0
