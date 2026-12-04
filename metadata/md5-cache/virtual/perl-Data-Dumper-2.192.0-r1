@@ -4,4 +4,4 @@ EAPI=7
 KEYWORDS=*
 RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/Data-Dumper-2.192.0 ) !<perl-core/Data-Dumper-2.192.0 !>perl-core/Data-Dumper-2.192.0-r999
 SLOT=0
-_md5_=12510461cb7c70ae15231b928e2ff7bd
+_md5_=2cdafcdf0f27d25d393e45092a374fcb

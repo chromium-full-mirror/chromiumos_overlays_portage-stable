@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for podlators
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/podlators-6.0.2 ) !<perl-core/podlators-6.0.2 !>perl-core/podlators-6.0.2-r999
+SLOT=0
+_md5_=2cdafcdf0f27d25d393e45092a374fcb

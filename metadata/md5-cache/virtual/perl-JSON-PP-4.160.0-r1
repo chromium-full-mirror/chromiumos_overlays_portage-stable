@@ -1,7 +1,0 @@
-DEFINED_PHASES=-
-DESCRIPTION=Virtual for JSON-PP
-EAPI=7
-KEYWORDS=*
-RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/JSON-PP-4.160.0 ) !<perl-core/JSON-PP-4.160.0 !>perl-core/JSON-PP-4.160.0-r999
-SLOT=0
-_md5_=3b68590c79791151fb5da75926fa9426

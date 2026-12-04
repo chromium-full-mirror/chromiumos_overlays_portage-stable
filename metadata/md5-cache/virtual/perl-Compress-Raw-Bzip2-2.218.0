@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Compress-Raw-Bzip2
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/Compress-Raw-Bzip2-2.218.0 ) !<perl-core/Compress-Raw-Bzip2-2.218.0 !>perl-core/Compress-Raw-Bzip2-2.218.0-r999
+SLOT=0
+_md5_=a330a112d77eb18495bb8f2d125d10ec

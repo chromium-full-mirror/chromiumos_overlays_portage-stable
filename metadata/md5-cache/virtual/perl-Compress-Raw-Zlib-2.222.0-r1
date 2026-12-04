@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Compress-Raw-Zlib
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* ~dev-lang/perl-5.42.2 ~perl-core/Compress-Raw-Zlib-2.222.0 ) !<perl-core/Compress-Raw-Zlib-2.222.0 !>perl-core/Compress-Raw-Zlib-2.222.0-r999
+SLOT=0
+_md5_=c58320c1e37532409a48dcd5c033f345

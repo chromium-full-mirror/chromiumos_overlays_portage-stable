@@ -1,7 +1,0 @@
-DEFINED_PHASES=-
-DESCRIPTION=Virtual for Encode
-EAPI=7
-KEYWORDS=*
-RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* =dev-lang/perl-5.40* ~perl-core/Encode-3.210.0 ) !<perl-core/Encode-3.210.0 !>perl-core/Encode-3.210.0-r999
-SLOT=0
-_md5_=edcddee543223118ea073e853c07f0d1

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for IO-Compress
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/IO-Compress-2.223.0 ) !<perl-core/IO-Compress-2.223.0 !>perl-core/IO-Compress-2.223.0-r999 >=virtual/perl-Compress-Raw-Bzip2-2.218.0 >=virtual/perl-Compress-Raw-Zlib-2.222.0
+SLOT=0
+_md5_=5e5870e67034fb5d2c8b107bd51b3271

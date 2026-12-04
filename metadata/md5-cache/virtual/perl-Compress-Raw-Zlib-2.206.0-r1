@@ -1,8 +1,0 @@
-DEFINED_PHASES=-
-DESCRIPTION=Virtual for Compress-Raw-Zlib
-EAPI=7
-KEYWORDS=*
-LICENSE=metapackage
-RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* ~perl-core/Compress-Raw-Zlib-2.206.0 ) !<perl-core/Compress-Raw-Zlib-2.206.0 !>perl-core/Compress-Raw-Zlib-2.206.0-r999
-SLOT=0
-_md5_=de45908e8a1859e0e64317995abfcfe6

@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Time-Local
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* =dev-lang/perl-5.42* =dev-lang/perl-5.40* ~perl-core/Time-Local-1.350.0 ) !<perl-core/Time-Local-1.350.0 !>perl-core/Time-Local-1.350.0-r999
+SLOT=0
+_md5_=debc7bcd8463b6c61a5ac53a87ed5de5

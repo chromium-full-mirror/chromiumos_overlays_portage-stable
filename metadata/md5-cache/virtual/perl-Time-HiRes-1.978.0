@@ -1,0 +1,7 @@
+DEFINED_PHASES=-
+DESCRIPTION=Virtual for Time-HiRes
+EAPI=7
+KEYWORDS=*
+RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/Time-HiRes-1.978.0 ) !<perl-core/Time-HiRes-1.978.0 !>perl-core/Time-HiRes-1.978.0-r999
+SLOT=0
+_md5_=a330a112d77eb18495bb8f2d125d10ec
