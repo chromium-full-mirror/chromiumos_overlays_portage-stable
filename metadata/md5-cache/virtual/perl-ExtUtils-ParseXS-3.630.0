@@ -1,7 +1,0 @@
-DEFINED_PHASES=-
-DESCRIPTION=Virtual for ExtUtils-ParseXS
-EAPI=7
-KEYWORDS=*
-RDEPEND=|| ( =dev-lang/perl-5.44* ~perl-core/ExtUtils-ParseXS-3.630.0 ) !<perl-core/ExtUtils-ParseXS-3.630.0 !>perl-core/ExtUtils-ParseXS-3.630.0-r999
-SLOT=0
-_md5_=a330a112d77eb18495bb8f2d125d10ec
