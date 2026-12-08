@@ -7,10 +7,7 @@
 # For more information, see:
 #     http://go/third-party-package-remediation-playbook#special-case-back-ported-patches
 third_party {
-  version: "2.90"
   security {
-    tag: "NVD-CPE2.3:cpe:/a:thekelleys:dnsmasq:2.90"
-
     # ChromeOS > Platform > System > Networking
     tag: "vuln_reporting:buganizer_component:156085"
   }
